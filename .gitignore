@@ -1,0 +1,9 @@
+.venv/
+distilroberta-financial-sentiment-mendeley/
+distilroberta-financial-mendeley/
+data/CryptoSentiment.csv
+data/financial_phrasebank.csv
+.env/
+.env
+.env/".env" 
+".env" 
