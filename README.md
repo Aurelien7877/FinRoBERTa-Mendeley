@@ -82,32 +82,35 @@ The model is trained on a **balanced financial news headlines dataset** (`final_
 ## Usage
 
 ```python
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
 import torch
 import torch.nn.functional as F
 
-model_path = "./distilroberta-financial-sentiment-mendeley"
+# Load model and tokenizer
+model_name = "AurelPx/FinRoBERTa-Mendeley"
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
-tokenizer = AutoTokenizer.from_pretrained(model_path)
-model = AutoModelForSequenceClassification.from_pretrained(model_path).to(device)
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+model = AutoModelForSequenceClassification.from_pretrained(model_name).to(device)
 
-label2id = {"Negative": 0, "Neutral": 1, "Positive": 2}
-id2label = {v: k for k, v in label2id.items()}
+# Example text
+text = "Tesla shares rally after strong earnings report"
 
-text = "Market is expected to crash next week"
-inputs = tokenizer(text, return_tensors="pt", truncation=True, padding=True, max_length=128).to(device)
+# Tokenize and move to correct device
+inputs = tokenizer(text, return_tensors="pt", truncation=True, padding=True).to(device)
 
+# Predict
 with torch.no_grad():
-    outputs = model(**inputs)
-    probs = F.softmax(outputs.logits, dim=1)
-    pred_label_id = torch.argmax(probs, dim=1).item()
-    pred_label = id2label[pred_label_id]
+    logits = model(**inputs).logits
 
-print(f"Text: {text}")
-print(f"Predicted Sentiment: {pred_label}")
+# Compute probabilities and predicted label
+probs = F.softmax(logits, dim=-1)
+pred = probs.argmax().item()
+
+labels = ["Negative", "Neutral", "Positive"]
+print(f"Sentence: {text}")
+print(f"Predicted Sentiment: {labels[pred]}")
 print(f"Probabilities: {probs.cpu().numpy()}")
-
 ```
 
 ---
@@ -127,11 +130,3 @@ print(f"Probabilities: {probs.cpu().numpy()}")
 MIT License. No proprietary or confidential data is included.
 
 ---
-
-## Acknowledgements
-
-Original model: mrm8488/distilroberta-finetuned-financial-news-sentiment-analysis
-
-Pretrained models tested: CardiffNLP, Sigma, RashidNLP
-
-Datasets: Balanced financial news headlines (~18k examples)
